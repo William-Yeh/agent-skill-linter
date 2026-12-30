@@ -359,6 +359,7 @@ def check_usage_section(skill_dir: Path) -> list[LintResult]:
 # ---------------------------------------------------------------------------
 
 _MAX_BODY_LINES = 500
+_MIN_BODY_CHARS = 20
 
 
 def check_skill_body_length(skill_dir: Path) -> list[LintResult]:
@@ -367,6 +368,17 @@ def check_skill_body_length(skill_dir: Path) -> list[LintResult]:
         return []
 
     body = _body_after_frontmatter(text)
+    body_stripped = body.strip()
+    if len(body_stripped) < _MIN_BODY_CHARS:
+        return [LintResult(
+            rule_id=9,
+            severity=Severity.WARNING,
+            message=(
+                "SKILL.md body is missing or too short. "
+                "Skills should contain meaningful workflow instructions."
+            ),
+            file="SKILL.md",
+        )]
     line_count = len(body.splitlines())
     if line_count > _MAX_BODY_LINES:
         return [LintResult(
