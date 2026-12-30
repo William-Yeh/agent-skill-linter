@@ -316,6 +316,23 @@ class TestRule9:
         results = rules.check_skill_body_length(FIXTURES / "valid-skill")
         assert results == []
 
+    def test_empty_body(self, tmp_path):
+        (tmp_path / "SKILL.md").write_text(
+            "---\nname: empty-skill\ndescription: Use when testing.\n---\n"
+        )
+        results = rules.check_skill_body_length(tmp_path)
+        assert len(results) == 1
+        assert results[0].rule_id == 9
+        assert "missing or too short" in results[0].message
+
+    def test_whitespace_only_body(self, tmp_path):
+        (tmp_path / "SKILL.md").write_text(
+            "---\nname: blank-skill\ndescription: Use when testing.\n---\n\n   \n"
+        )
+        results = rules.check_skill_body_length(tmp_path)
+        assert len(results) == 1
+        assert results[0].rule_id == 9
+
 
 # ---------------------------------------------------------------------------
 # Rule 10: Non-standard dirs
